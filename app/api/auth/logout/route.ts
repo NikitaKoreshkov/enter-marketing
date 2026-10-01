@@ -1,4 +1,5 @@
-import { SESSION_COOKIE, deleteSession } from "@/lib/auth/session";
+import { deleteSession } from "@/lib/auth/session";
+import { SESSION_COOKIE } from "@/lib/auth/routes";
 import { jsonOk } from "@/lib/http";
 import { cookies } from "next/headers";
 

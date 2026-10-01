@@ -1,13 +1,33 @@
+import dynamic from "next/dynamic";
 import { Header } from "@/components/header/Header";
 import { HeroSection } from "@/components/home/hero-section";
-import { ServicesSection } from "@/components/home/services-section";
-import { FaceSection } from "@/components/home/face-section";
-import { NichesSection } from "@/components/home/niches-section";
-import { ResultsSection } from "@/components/home/results-section";
-import { ReviewsSection } from "@/components/home/reviews-section";
 import { ContactSection } from "@/components/home/contact-section";
 import { FooterWordmark } from "@/components/footer/FooterWordmark";
 import { Footer } from "@/components/footer/Footer";
+
+const ServicesSection = dynamic(
+  () =>
+    import("@/components/home/services-section").then((mod) => mod.ServicesSection),
+  { loading: () => <section id="services" aria-label="Услуги" /> },
+);
+
+const NichesSection = dynamic(
+  () =>
+    import("@/components/home/niches-section").then((mod) => mod.NichesSection),
+  { loading: () => <section id="niches" aria-label="Ниши" /> },
+);
+
+const ResultsSection = dynamic(
+  () =>
+    import("@/components/home/results-section").then((mod) => mod.ResultsSection),
+  { loading: () => <section id="results" aria-label="Результаты" /> },
+);
+
+const ReviewsSection = dynamic(
+  () =>
+    import("@/components/home/reviews-section").then((mod) => mod.ReviewsSection),
+  { loading: () => <section id="reviews" aria-label="Отзывы" /> },
+);
 
 export default function Home() {
   return (
@@ -16,13 +36,13 @@ export default function Home() {
       <main>
         <HeroSection />
         <ServicesSection />
-        <FaceSection />
         <NichesSection />
         <ResultsSection />
         <ReviewsSection />
-        <ContactSection />
+        <FooterWordmark>
+          <ContactSection />
+        </FooterWordmark>
       </main>
-      <FooterWordmark />
       <Footer />
     </>
   );

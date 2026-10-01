@@ -9,8 +9,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ContactForm } from "./contact-form";
+import dynamic from "next/dynamic";
 import styles from "./contact-modal.module.css";
+
+const ContactForm = dynamic(
+  () => import("./contact-form").then((mod) => mod.ContactForm),
+  { ssr: false },
+);
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const ENTER_S = 0.28;
@@ -99,11 +104,11 @@ function ContactModal({ open, onClose }: { open: boolean; onClose: () => void })
                 <div className={styles.header}>
                   <p className={styles.label}>Заявка</p>
                   <h2 id="contact-modal-title" className={styles.title}>
-                    Расскажите о вашем проекте
+                    Коротко опишите задачу — ответим в течение часа.
                   </h2>
                 </div>
 
-                <ContactForm idPrefix="modal-cf" />
+                {open ? <ContactForm idPrefix="modal-cf" /> : null}
               </div>
             </div>
           </motion.div>
@@ -121,23 +126,22 @@ export function ContactModalProvider({ children }: { children: React.ReactNode }
   const closeModal = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
+    const scroller = document.getElementById("page-content");
     if (open) {
       document.documentElement.dataset.contactModalOpen = "true";
-      document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden";
+      if (scroller) scroller.style.overflow = "hidden";
       return;
     }
 
     delete document.documentElement.dataset.contactModalOpen;
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
+    if (scroller) scroller.style.overflow = "";
   }, [open]);
 
   useEffect(() => {
     return () => {
       delete document.documentElement.dataset.contactModalOpen;
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
+      const scroller = document.getElementById("page-content");
+      if (scroller) scroller.style.overflow = "";
     };
   }, []);
 

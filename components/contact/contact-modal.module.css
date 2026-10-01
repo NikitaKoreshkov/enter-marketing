@@ -24,14 +24,33 @@
   max-width: 560px;
   max-height: min(92vh, 820px);
   overflow: hidden;
-  border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow:
-    0 0 0 1px rgba(255, 215, 0, 0.06) inset,
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 24px 80px rgba(0, 0, 0, 0.45);
+  isolation: isolate;
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  box-shadow: var(--glass-panel-chrome);
   pointer-events: auto;
+}
+
+.dialog::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--glass-panel-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
 .dialogBody {
@@ -44,27 +63,32 @@
   position: absolute;
   top: 18px;
   right: 18px;
-  z-index: 2;
-  width: 40px;
-  height: 40px;
+  z-index: 4;
+  width: var(--glass-btn-h);
+  height: var(--glass-btn-h);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.75);
+  border: none;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-on-fill);
+  color: var(--glass-fg-secondary);
+  box-shadow: var(--glass-btn-shadow);
   cursor: pointer;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #fff;
+  background: var(--glass-on-fill-hover);
+  color: var(--glass-fg);
+}
+
+.closeBtn:active {
+  background: var(--glass-on-fill-active);
+  transform: scale(0.985);
 }
 
 .closeIcon {
@@ -107,36 +131,38 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(255, 215, 0, 0.65);
+  color: rgba(255, 255, 255, 0.65);
   margin: 0;
 }
 
 .title {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: #fff;
   margin: 0;
+  max-width: 22em;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 @media (max-width: 640px) {
   .dialogWrap {
-    padding: 16px;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
     align-items: flex-end;
   }
 
   .dialog {
-    border-radius: 24px 24px 20px 20px;
+    border-radius: var(--glass-radius-panel) var(--glass-radius-panel) 20px 20px;
   }
 
   .dialogBody {
-    padding: 28px 24px 24px;
+    padding: 24px 18px 20px;
     max-height: 92vh;
   }
 
   .header {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 }

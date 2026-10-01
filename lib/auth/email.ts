@@ -30,7 +30,7 @@ export async function sendVerificationEmail(
   const smtp = getSmtpConfig();
 
   await getTransporter().sendMail({
-    from: `"Enter Marketing" <${smtp.user}>`,
+    from: `"LUNO" <${smtp.user}>`,
     to,
     subject: getVerificationEmailSubject(purpose),
     text: buildVerificationEmailText(code, purpose),

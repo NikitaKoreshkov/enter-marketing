@@ -5,8 +5,8 @@ import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata = {
-  title: "Вход — Enter Marketing",
-  description: "Вход в личный кабинет Enter Marketing.",
+  title: "Вход — LUNO",
+  description: "Вход в личный кабинет LUNO.",
 };
 
 export default async function LoginPage() {

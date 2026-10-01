@@ -26,17 +26,35 @@
 }
 
 .dialogMotion [id="onboarding-modal"] {
+  position: relative;
+  isolation: isolate;
   max-height: min(92vh, 780px);
-  border-radius: 28px;
+  border-radius: var(--glass-radius-panel);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  box-shadow:
-    0 0 0 1px rgba(255, 215, 0, 0.06) inset,
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 24px 80px rgba(0, 0, 0, 0.45);
+  border: none;
+  background: var(--glass-fill-raised);
+  backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  box-shadow: var(--glass-panel-chrome);
+}
+
+.dialogMotion [id="onboarding-modal"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--glass-panel-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
 }
 
 .modalShell {
@@ -99,7 +117,7 @@
 
 .stepDotDone,
 .stepDotActive {
-  background: #ffd700;
+  background: var(--color-accent);
 }
 
 .stepLabel {
@@ -107,12 +125,12 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #ffd700;
+  color: var(--color-accent);
   margin-bottom: 6px;
 }
 
 .title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
   font-size: clamp(20px, 3.5vw, 26px);
   font-weight: 600;
   color: #fff;
@@ -182,7 +200,7 @@
 
 .input:focus,
 .textarea:focus {
-  border-color: rgba(255, 215, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .textarea {
@@ -199,21 +217,27 @@
 }
 
 .chip {
-  padding: 9px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
+  padding: 0 18px;
+  height: 2.35rem;
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chip:hover {
+  background: var(--glass-on-fill-hover);
 }
 
 .chipActive {
-  border-color: rgba(255, 215, 0, 0.5);
-  background: rgba(255, 215, 0, 0.12);
-  color: #ffd700;
+  background: var(--glass-on-fill-active);
+  color: var(--glass-fg);
 }
 
 .actions {
@@ -235,23 +259,23 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.75);
+  padding: 11px 16px;
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s;
+  transition: background 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nicheBtnActive {
-  border-color: rgba(255, 215, 0, 0.5);
-  background: rgba(255, 215, 0, 0.1);
-  color: #ffd700;
+  background: var(--glass-on-fill-active);
+  color: var(--glass-fg);
 }
 
 @media (max-width: 480px) {
@@ -266,9 +290,10 @@
 
 .summaryPanel {
   padding: 4px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 .summaryGrid {
@@ -321,22 +346,22 @@
 
 .teamBtn {
   padding: 10px 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.75);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
-  transition: all 0.2s;
+  transition: background 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .teamBtnActive {
-  border-color: rgba(255, 215, 0, 0.5);
-  background: rgba(255, 215, 0, 0.1);
-  color: #ffd700;
+  background: var(--glass-on-fill-active);
+  color: var(--glass-fg);
 }
 
 .serviceGrid {
@@ -353,21 +378,21 @@
   gap: 6px;
   min-height: 96px;
   padding: 14px 10px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .serviceBtnActive {
-  border-color: rgba(255, 215, 0, 0.45);
-  background: rgba(255, 215, 0, 0.08);
-  color: #ffd700;
+  background: var(--glass-on-fill-active);
+  color: var(--glass-fg);
 }
 
 .serviceHint {
@@ -377,7 +402,7 @@
 }
 
 .serviceBtnActive .serviceHint {
-  color: rgba(255, 215, 0, 0.65);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 @media (max-width: 520px) {

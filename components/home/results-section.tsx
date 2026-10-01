@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useLayoutEffect, useState, useCallback } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useGSAP } from "@gsap/react";
 import { ServicesPanelGlass } from "./services-panel-glass";
+import { useCarouselDrag } from "@/lib/use-carousel-drag";
 import styles from "./results-section.module.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -58,7 +60,7 @@ const CASES = [
     afterNum: 68,
     afterSuffix: "",
     afterLabel: "заявок в месяц",
-    quote: "До Enter Marketing я вообще не верила в Instagram. Теперь у нас бронь расписана на неделю вперёд.",
+    quote: "До LUNO я вообще не верила в Instagram. Теперь у нас бронь расписана на неделю вперёд.",
     author: "Айдана Б., владелица",
   },
   {
@@ -147,10 +149,12 @@ function ResultCard({
   c,
   index,
   highlighted,
+  onSelect,
 }: {
   c: CaseItem;
   index: number;
   highlighted: boolean;
+  onSelect: () => void;
 }) {
   const cardRef = useRef<HTMLElement>(null);
   const cardInView = useInView(cardRef, { once: true, margin: "-5%" });
@@ -162,6 +166,17 @@ function ResultCard({
         <article
           ref={cardRef}
           className={`${styles.card} ${highlighted ? styles.cardActive : ""}`}
+          onClick={onSelect}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelect();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-pressed={highlighted}
+          aria-label={`${c.client}: показать в центре`}
         >
           <div className={styles.split}>
             <div className={styles.side}>
@@ -193,7 +208,7 @@ function ResultCard({
           </div>
 
           <blockquote className={styles.quote}>
-            «{c.quote}»
+            <span className={styles.quoteText}>«{c.quote}»</span>
             <span className={styles.quoteAuthor}>— {c.author}</span>
           </blockquote>
         </article>
@@ -202,74 +217,227 @@ function ResultCard({
   );
 }
 
+function shortestDelta(from: number, to: number, period: number) {
+  let delta = ((to - from) % period + period) % period;
+  if (delta > period / 2) delta -= period;
+  return delta;
+}
+
 export function ResultsSection() {
   const ref = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const trackIndexRef = useRef<number>(CASES.length);
+  const queuedDeltaRef = useRef<number | null>(null);
+  const skipClickRef = useRef(false);
   const inView = useInView(ref, { once: true, margin: "-10%" });
   const visibleCount = useVisibleCount();
   const reduceMotion = useReducedMotion();
-  const [trackIndex, setTrackIndex] = useState(0);
+  const caseCount = CASES.length;
+
+  // Premium heading animation
+  useGSAP(() => {
+    if (reduceMotion || typeof window === "undefined") return;
+    
+    const heading = document.querySelector("#results .heading");
+    const label = document.querySelector("#results .label");
+    
+    if (!heading) return;
+    
+    gsap.from(heading, {
+      opacity: 0,
+      y: 60,
+      scale: 0.95,
+      duration: 1.2,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: "#results",
+        start: "top 70%",
+        toggleActions: "play none none reverse",
+        once: true,
+        markers: false,
+      },
+    });
+    
+    if (label) {
+      gsap.from(label, {
+        opacity: 0,
+        y: 25,
+        duration: 0.9,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: "#results",
+          start: "top 75%",
+          once: true,
+          markers: false,
+        },
+      });
+    }
+  }, { scope: sectionRef });
+
+  // Triple strip; rest in the middle copy so we can wrap both ways.
+  const [trackIndex, setTrackIndex] = useState<number>(caseCount);
   const [transitionEnabled, setTransitionEnabled] = useState(true);
+  const [scrollbarInstant, setScrollbarInstant] = useState(false);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const slideCount = Math.max(1, CASES.length - visibleCount + 1);
-  const canLoop = slideCount > 1;
-  const loopEndIndex = CASES.length;
-  const loopItems = canLoop ? [...CASES, ...CASES] : [...CASES];
+  const canLoop = caseCount > 1;
+  const loopItems = canLoop ? [...CASES, ...CASES, ...CASES] : [...CASES];
   const centerOffset = Math.floor((visibleCount - 1) / 2);
-  const centerTrackIndex = trackIndex + centerOffset;
-  const displayIndex =
-    trackIndex >= slideCount ? 0 : trackIndex % slideCount;
+  const midStart = caseCount;
+  const midEnd = caseCount * 2;
 
-  const goToSlide = useCallback(
+  trackIndexRef.current = trackIndex;
+
+  const displayIndex = ((trackIndex % caseCount) + caseCount) % caseCount;
+
+  const snapIntoMiddle = useCallback(
     (index: number) => {
-      setTransitionEnabled(true);
-      setTrackIndex(((index % slideCount) + slideCount) % slideCount);
-      setProgress(0);
+      if (!canLoop) return index;
+      let next = index;
+      while (next >= midEnd) next -= caseCount;
+      while (next < midStart) next += caseCount;
+      return next;
     },
-    [slideCount],
+    [canLoop, caseCount, midEnd, midStart],
+  );
+
+  /**
+   * Move by delta steps. If the track is sitting on a clone edge (or a previous
+   * animation was interrupted by rapid clicks), first teleport back into the
+   * middle copy instantly, then animate — so the next cards are already there.
+   */
+  const commitMove = useCallback(
+    (delta: number, wrapThumb = false) => {
+      if (!canLoop || delta === 0) {
+        setProgress(0);
+        return;
+      }
+
+      const current = trackIndexRef.current;
+      const base = snapIntoMiddle(current);
+
+      if (wrapThumb) setScrollbarInstant(true);
+      setProgress(0);
+
+      if (base !== current) {
+        queuedDeltaRef.current = delta;
+        setTransitionEnabled(false);
+        setTrackIndex(base);
+        trackIndexRef.current = base;
+        return;
+      }
+
+      queuedDeltaRef.current = null;
+      setTransitionEnabled(true);
+      const next = current + delta;
+      trackIndexRef.current = next;
+      setTrackIndex(next);
+    },
+    [canLoop, snapIntoMiddle],
+  );
+
+  const { dragX, dragging, bind } = useCarouselDrag((delta) => {
+    skipClickRef.current = true;
+    commitMove(delta);
+  });
+
+  useEffect(() => {
+    if (dragging) {
+      skipClickRef.current = true;
+      setPaused(true);
+    } else {
+      setPaused(false);
+    }
+  }, [dragging]);
+
+  // After an instant snap, paint it, then run the queued animated step.
+  useLayoutEffect(() => {
+    const queued = queuedDeltaRef.current;
+    if (queued === null || transitionEnabled) return;
+
+    queuedDeltaRef.current = null;
+    trackRef.current?.getBoundingClientRect();
+
+    setTransitionEnabled(true);
+    const next = trackIndexRef.current + queued;
+    trackIndexRef.current = next;
+    setTrackIndex(next);
+  }, [trackIndex, transitionEnabled]);
+
+  const goToLogicalLeft = useCallback(
+    (logicalLeft: number) => {
+      const target = ((logicalLeft % caseCount) + caseCount) % caseCount;
+      const current = trackIndexRef.current;
+      const curLogical = ((current % caseCount) + caseCount) % caseCount;
+      const forward = ((target - curLogical) % caseCount + caseCount) % caseCount;
+      const delta = shortestDelta(curLogical, target, caseCount);
+      if (delta === 0) {
+        setProgress(0);
+        return;
+      }
+      commitMove(delta, delta !== forward);
+    },
+    [caseCount, commitMove],
+  );
+
+  const selectCase = useCallback(
+    (logicalCase: number) => {
+      const left =
+        (((logicalCase - centerOffset) % caseCount) + caseCount) % caseCount;
+      goToLogicalLeft(left);
+    },
+    [centerOffset, caseCount, goToLogicalLeft],
   );
 
   const advanceSlide = useCallback(() => {
-    if (!canLoop) return;
+    commitMove(1, false);
+  }, [commitMove]);
 
-    setTrackIndex((prev) => {
-      if (prev >= loopEndIndex) return prev;
-      return prev + 1;
-    });
-    setProgress(0);
-  }, [canLoop, loopEndIndex]);
-
-  useEffect(() => {
-    setTrackIndex((prev) => Math.min(prev, slideCount - 1));
-  }, [slideCount]);
-
+  // Backup snap when a wrap animation finishes undisturbed.
   useEffect(() => {
     const track = trackRef.current;
     if (!track || !canLoop) return;
 
     const handleTransitionEnd = (event: TransitionEvent) => {
       if (event.target !== track || event.propertyName !== "transform") return;
-      if (trackIndex !== loopEndIndex) return;
+      if (queuedDeltaRef.current !== null) return;
+
+      const current = trackIndexRef.current;
+      const snapped = snapIntoMiddle(current);
+      if (snapped === current) return;
 
       setTransitionEnabled(false);
-      setTrackIndex(0);
+      setScrollbarInstant(true);
+      trackIndexRef.current = snapped;
+      setTrackIndex(snapped);
     };
 
     track.addEventListener("transitionend", handleTransitionEnd);
     return () => track.removeEventListener("transitionend", handleTransitionEnd);
-  }, [trackIndex, loopEndIndex, canLoop]);
+  }, [canLoop, snapIntoMiddle]);
 
   useEffect(() => {
-    if (transitionEnabled || trackIndex !== 0) return;
+    if (transitionEnabled || queuedDeltaRef.current !== null) return;
 
     const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setTransitionEnabled(true));
+      requestAnimationFrame(() => {
+        setTransitionEnabled(true);
+        setScrollbarInstant(false);
+      });
     });
 
     return () => cancelAnimationFrame(id);
   }, [transitionEnabled, trackIndex]);
+
+  useEffect(() => {
+    if (!scrollbarInstant) return;
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setScrollbarInstant(false));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [scrollbarInstant, displayIndex]);
 
   useEffect(() => {
     if (!inView || paused || !canLoop || reduceMotion) {
@@ -294,11 +462,12 @@ export function ResultsSection() {
     return () => cancelAnimationFrame(raf);
   }, [inView, paused, canLoop, trackIndex, reduceMotion, advanceSlide]);
 
-  const thumbWidth = 100 / slideCount;
+  const thumbWidth = 100 / caseCount;
   const thumbLeft = displayIndex * thumbWidth;
+  const instantJump = dragging || !transitionEnabled;
 
   return (
-    <section id="results" className={styles.section} ref={ref}>
+    <section id="results" className={styles.section} ref={sectionRef}>
       <div className={styles.inner}>
         <motion.div
           className={styles.header}
@@ -307,7 +476,10 @@ export function ResultsSection() {
           transition={{ duration: 0.85, ease }}
         >
           <p className={styles.label}>Результаты</p>
-          <h2 className={styles.heading}>До и после в цифрах</h2>
+          <h2 className={styles.heading}>
+            <span>До и после</span>
+            <span>в цифрах</span>
+          </h2>
         </motion.div>
 
         <div
@@ -317,14 +489,23 @@ export function ResultsSection() {
           style={{ "--visible": visibleCount } as React.CSSProperties}
         >
           <div className={styles.carouselStage}>
-            <div className={styles.viewport}>
+            <div
+              className={`${styles.viewport}${dragging ? ` ${styles.viewportDragging}` : ""}`}
+              {...bind}
+              onClickCapture={(event) => {
+                if (!skipClickRef.current) return;
+                event.preventDefault();
+                event.stopPropagation();
+                skipClickRef.current = false;
+              }}
+            >
               <div
                 ref={trackRef}
                 className={`${styles.track} ${
-                  transitionEnabled ? "" : styles.trackInstant
+                  instantJump ? styles.trackInstant : ""
                 }`}
                 style={{
-                  transform: `translate3d(calc(${-trackIndex} * (var(--slide-size) + var(--carousel-gap))), 0, 0)`,
+                  transform: `translate3d(calc(${-trackIndex} * (var(--slide-size) + var(--carousel-gap)) + ${dragX}px), 0, 0)`,
                 }}
               >
                 {loopItems.map((c, i) => (
@@ -332,7 +513,8 @@ export function ResultsSection() {
                     key={`${c.client}-${i}`}
                     c={c}
                     index={i}
-                    highlighted={i === centerTrackIndex}
+                    highlighted={i === trackIndex + centerOffset}
+                    onSelect={() => selectCase(i % caseCount)}
                   />
                 ))}
               </div>
@@ -348,20 +530,21 @@ export function ResultsSection() {
               role="tablist"
               aria-label="Кейсы"
             >
-              <div
-                className={styles.scrollbarTrack}
-                aria-hidden
-              >
+              <div className={styles.scrollbarTrack} aria-hidden>
                 <div
-                  className={styles.scrollbarThumb}
+                  className={`${styles.scrollbarThumb} ${
+                    scrollbarInstant ? styles.scrollbarInstant : ""
+                  }`}
                   style={{
                     width: `${thumbWidth}%`,
                     left: `${thumbLeft}%`,
                   }}
                 />
-                {!paused && slideCount > 1 && (
+                {!paused && caseCount > 1 && (
                   <div
-                    className={styles.scrollbarProgress}
+                    className={`${styles.scrollbarProgress} ${
+                      scrollbarInstant ? styles.scrollbarInstant : ""
+                    }`}
                     style={{
                       width: `${thumbWidth}%`,
                       left: `${thumbLeft}%`,
@@ -372,25 +555,25 @@ export function ResultsSection() {
                 )}
               </div>
 
-              {Array.from({ length: slideCount }).map((_, i) => (
+              {Array.from({ length: caseCount }).map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   role="tab"
                   aria-selected={i === displayIndex}
-                  aria-label={`Кейс ${i + 1} из ${slideCount}`}
+                  aria-label={`Кейс ${i + 1} из ${caseCount}`}
                   className={`${styles.scrollbarHit} ${
                     i === displayIndex ? styles.scrollbarHitActive : ""
                   }`}
                   style={{ width: `${thumbWidth}%`, left: `${i * thumbWidth}%` }}
-                  onClick={() => goToSlide(i)}
+                  onClick={() => goToLogicalLeft(i)}
                 />
               ))}
             </div>
 
             <span className={styles.scrollbarMeta} aria-live="polite">
               {String(displayIndex + 1).padStart(2, "0")} /{" "}
-              {String(slideCount).padStart(2, "0")}
+              {String(caseCount).padStart(2, "0")}
             </span>
           </div>
         </div>

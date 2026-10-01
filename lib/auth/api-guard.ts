@@ -1,11 +1,14 @@
 import { runAuthMaintenance } from "@/lib/auth/cleanup";
 import { RateLimitError } from "@/lib/auth/rate-limit";
+import { isDatabaseEnabled } from "@/lib/env";
 import { jsonError } from "@/lib/http";
 
 export async function withAuthMaintenance<T>(
   handler: () => Promise<T>
 ): Promise<T> {
-  await runAuthMaintenance();
+  if (isDatabaseEnabled()) {
+    await runAuthMaintenance();
+  }
   return handler();
 }
 

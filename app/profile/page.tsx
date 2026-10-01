@@ -5,8 +5,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import styles from "@/components/auth/auth-page.module.css";
 
 export const metadata = {
-  title: "Личный кабинет — Enter Marketing",
-  description: "Личный кабинет Enter Marketing.",
+  title: "Личный кабинет — LUNO",
+  description: "Личный кабинет LUNO.",
 };
 
 export default async function ProfilePage() {

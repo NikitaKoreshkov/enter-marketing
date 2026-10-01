@@ -5,8 +5,8 @@ import { AUTH_ROUTES } from "@/lib/auth/routes";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata = {
-  title: "Сброс пароля — Enter Marketing",
-  description: "Восстановление доступа к аккаунту Enter Marketing.",
+  title: "Сброс пароля — LUNO",
+  description: "Восстановление доступа к аккаунту LUNO.",
 };
 
 export default async function ForgotPasswordPage() {

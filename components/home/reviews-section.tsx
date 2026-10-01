@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useCarouselDrag } from "@/lib/use-carousel-drag";
 import styles from "./reviews-section.module.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const AUTOPLAY_MS = 5200;
 
 const REVIEWS = [
   {
@@ -197,6 +199,244 @@ function ReviewTrack({
   );
 }
 
+function useMobileCarousel() {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 720px)");
+    const update = () => setEnabled(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return enabled;
+}
+
+function ReviewsCarousel() {
+  const count = REVIEWS.length;
+  const reduceMotion = useReducedMotion();
+  const enabled = useMobileCarousel();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const trackIndexRef = useRef(count);
+  const queuedDeltaRef = useRef<number | null>(null);
+  const [trackIndex, setTrackIndex] = useState(count);
+  const [transitionEnabled, setTransitionEnabled] = useState(true);
+  const [scrollbarInstant, setScrollbarInstant] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+
+  const canLoop = count > 1;
+  const loopItems = canLoop ? [...REVIEWS, ...REVIEWS, ...REVIEWS] : [...REVIEWS];
+  const midStart = count;
+  const midEnd = count * 2;
+  trackIndexRef.current = trackIndex;
+
+  const displayIndex = ((trackIndex % count) + count) % count;
+
+  const snapIntoMiddle = useCallback(
+    (index: number) => {
+      if (!canLoop) return index;
+      let next = index;
+      while (next >= midEnd) next -= count;
+      while (next < midStart) next += count;
+      return next;
+    },
+    [canLoop, count, midEnd, midStart],
+  );
+
+  const commitMove = useCallback(
+    (delta: number) => {
+      if (!canLoop || delta === 0) return;
+
+      const current = trackIndexRef.current;
+      const base = snapIntoMiddle(current);
+
+      if (base !== current) {
+        queuedDeltaRef.current = delta;
+        setTransitionEnabled(false);
+        setScrollbarInstant(true);
+        setTrackIndex(base);
+        trackIndexRef.current = base;
+        return;
+      }
+
+      queuedDeltaRef.current = null;
+      setTransitionEnabled(true);
+      const next = current + delta;
+      trackIndexRef.current = next;
+      setTrackIndex(next);
+    },
+    [canLoop, snapIntoMiddle],
+  );
+
+  const { dragX, dragging, bind } = useCarouselDrag(commitMove);
+
+  useEffect(() => {
+    if (dragging) setPaused(true);
+    else setPaused(false);
+  }, [dragging]);
+
+  useLayoutEffect(() => {
+    const queued = queuedDeltaRef.current;
+    if (queued === null || transitionEnabled) return;
+
+    queuedDeltaRef.current = null;
+    trackRef.current?.getBoundingClientRect();
+
+    setTransitionEnabled(true);
+    const next = trackIndexRef.current + queued;
+    trackIndexRef.current = next;
+    setTrackIndex(next);
+  }, [trackIndex, transitionEnabled]);
+
+  const goToLogical = useCallback(
+    (logical: number) => {
+      const target = ((logical % count) + count) % count;
+      const current = trackIndexRef.current;
+      const curLogical = ((current % count) + count) % count;
+      let delta = ((target - curLogical) % count + count) % count;
+      if (delta > count / 2) delta -= count;
+      if (delta === 0) return;
+      commitMove(delta);
+    },
+    [commitMove, count],
+  );
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !canLoop) return;
+
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      if (event.target !== track || event.propertyName !== "transform") return;
+      if (queuedDeltaRef.current !== null) return;
+
+      const current = trackIndexRef.current;
+      const snapped = snapIntoMiddle(current);
+      if (snapped === current) return;
+
+      setTransitionEnabled(false);
+      setScrollbarInstant(true);
+      trackIndexRef.current = snapped;
+      setTrackIndex(snapped);
+    };
+
+    track.addEventListener("transitionend", handleTransitionEnd);
+    return () => track.removeEventListener("transitionend", handleTransitionEnd);
+  }, [canLoop, snapIntoMiddle]);
+
+  useEffect(() => {
+    if (transitionEnabled || queuedDeltaRef.current !== null) return;
+
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setTransitionEnabled(true);
+        setScrollbarInstant(false);
+      });
+    });
+
+    return () => cancelAnimationFrame(id);
+  }, [transitionEnabled, trackIndex]);
+
+  useEffect(() => {
+    if (!scrollbarInstant) return;
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setScrollbarInstant(false));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [displayIndex, scrollbarInstant]);
+
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio > 0.2),
+      { threshold: [0, 0.2, 0.5] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || reduceMotion || paused || !inView || !canLoop) return;
+
+    const started = performance.now();
+    let frame = 0;
+
+    const tick = (now: number) => {
+      if (now - started >= AUTOPLAY_MS) {
+        commitMove(1);
+        return;
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [canLoop, commitMove, enabled, inView, paused, reduceMotion, trackIndex]);
+
+  const displayCurrent = String(displayIndex + 1).padStart(2, "0");
+  const displayTotal = String(count).padStart(2, "0");
+  const thumbWidth = 100 / count;
+
+  return (
+    <div
+      ref={rootRef}
+      className={styles.carousel}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+    >
+      <div
+        className={`${styles.carouselViewport}${dragging ? ` ${styles.carouselDragging}` : ""}`}
+        {...bind}
+      >
+        <div
+          ref={trackRef}
+          className={`${styles.carouselTrack}${
+            dragging || !transitionEnabled || reduceMotion ? ` ${styles.carouselTrackInstant}` : ""
+          }`}
+          style={{
+            transform: `translate3d(calc(${-trackIndex} * (var(--slide-size) + var(--carousel-gap)) + ${dragX}px), 0, 0)`,
+          }}
+        >
+          {loopItems.map((review, index) => (
+            <div className={styles.slide} key={`${review.name}-${index}`}>
+              <ReviewCard review={review} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.scrollbar}>
+        <span className={styles.scrollIndex}>{displayCurrent}</span>
+        <button
+          type="button"
+          className={styles.scrollTrack}
+          aria-label="Перейти к отзыву"
+          onPointerDown={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const ratio = (event.clientX - rect.left) / rect.width;
+            goToLogical(Math.min(count - 1, Math.max(0, Math.round(ratio * (count - 1)))));
+          }}
+        >
+          <span
+            className={`${styles.scrollFill} ${
+              scrollbarInstant ? styles.scrollFillInstant : ""
+            }`}
+            style={{
+              width: `${thumbWidth}%`,
+              left: `${displayIndex * thumbWidth}%`,
+            }}
+          />
+        </button>
+        <span className={styles.scrollIndex}>{displayTotal}</span>
+      </div>
+    </div>
+  );
+}
+
 export function ReviewsSection() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10%" });
@@ -213,6 +453,7 @@ export function ReviewsSection() {
           <p className={styles.label}>Отзывы клиентов</p>
           <h2 className={styles.heading}>Говорят наши клиенты</h2>
         </motion.div>
+        <ReviewsCarousel />
       </div>
 
       <div className={styles.marqueeShell}>

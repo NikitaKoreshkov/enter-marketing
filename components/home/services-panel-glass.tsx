@@ -10,13 +10,18 @@ const LERP = 0.08;
 interface Props {
   children: React.ReactNode;
   id?: string;
+  magnetic?: boolean;
 }
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-export function ServicesPanelGlass({ children, id = "services-panel" }: Props) {
+export function ServicesPanelGlass({
+  children,
+  id = "services-panel",
+  magnetic = true,
+}: Props) {
   const shellRef = useRef<HTMLDivElement>(null);
   const geomRef = useRef({ cx: 0, cy: 0, w: 0, h: 0 });
   const mouseRef = useRef({ x: 0, y: 0, fade: 0 });
@@ -73,6 +78,13 @@ export function ServicesPanelGlass({ children, id = "services-panel" }: Props) {
   }, []);
 
   useEffect(() => {
+    if (magnetic) return;
+    const el = shellRef.current;
+    if (el) el.style.transform = "";
+  }, [magnetic]);
+
+  useEffect(() => {
+    if (!magnetic) return;
     syncGeom();
     window.addEventListener("scroll", syncGeom, { passive: true });
     window.addEventListener("resize", syncGeom, { passive: true });
@@ -80,7 +92,7 @@ export function ServicesPanelGlass({ children, id = "services-panel" }: Props) {
       window.removeEventListener("scroll", syncGeom);
       window.removeEventListener("resize", syncGeom);
     };
-  }, [syncGeom]);
+  }, [magnetic, syncGeom]);
 
   const startRaf = useCallback(() => {
     if (rafActiveRef.current) return;
@@ -119,6 +131,11 @@ export function ServicesPanelGlass({ children, id = "services-panel" }: Props) {
   }, [calcTarget]);
 
   useEffect(() => {
+    if (!magnetic) return;
+    if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
+
     const onMove = (e: MouseEvent) => {
       syncGeom();
       const { cx, cy, w, h } = geomRef.current;
@@ -151,27 +168,35 @@ export function ServicesPanelGlass({ children, id = "services-panel" }: Props) {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseleave", onLeave);
     };
-  }, [syncGeom, startRaf]);
+  }, [magnetic, syncGeom, startRaf]);
 
   const rimAngle = 135 + mouseOffset.x * 1.5;
-  const rimPeak = Math.min(1, 1 + Math.abs(mouseOffset.x) * 0.002);
+  const rimPeak = Math.min(1, 0.85 + Math.abs(mouseOffset.x) * 0.002);
   const rimEdge = Math.min(
     0.9,
-    (Math.abs(mouseOffset.x) + Math.abs(mouseOffset.y)) * 0.001,
+    0.06 + (Math.abs(mouseOffset.x) + Math.abs(mouseOffset.y)) * 0.001,
   );
 
   return (
-    <div id={id} ref={shellRef} className={styles.shell}>
+    <div
+      id={id}
+      ref={shellRef}
+      className={`${styles.shell}${magnetic ? "" : ` ${styles.shellStatic}`}`}
+    >
       <div
         className={styles.rim}
         aria-hidden
-        style={{
-          background: `linear-gradient(${rimAngle}deg,
+        style={
+          magnetic
+            ? {
+                background: `linear-gradient(${rimAngle}deg,
             rgba(255,255,255,${rimEdge}) 0%,
             rgba(255,255,255,${rimPeak}) 45%,
             rgba(255,255,255,${rimPeak * 0.9}) 55%,
             rgba(255,255,255,${rimEdge * 0.7}) 100%)`,
-        }}
+              }
+            : undefined
+        }
       />
       <div className={styles.content}>{children}</div>
     </div>

@@ -398,7 +398,7 @@ export function ProfileCabinet({
                     <div>
                       <h1 className={styles.panelTitle}>Личный кабинет</h1>
                       <p className={styles.panelSubtitle}>
-                        Управление проектом, услугами и поддержкой Enter Marketing
+                        Управление проектом, услугами и поддержкой LUNO
                       </p>
                     </div>
                     <span
@@ -534,7 +534,7 @@ export function ProfileCabinet({
                     <div>
                       <h1 className={styles.panelTitle}>Дашборд проекта</h1>
                       <p className={styles.panelSubtitle}>
-                        Метрики вашего бизнеса — как в кейсах Enter Marketing
+                        Метрики вашего бизнеса — как в кейсах LUNO
                       </p>
                     </div>
                   </div>
@@ -649,7 +649,7 @@ export function ProfileCabinet({
                         style={{
                           background: "none",
                           border: "none",
-                          color: "#ffd700",
+                          color: "var(--color-accent)",
                           cursor: "pointer",
                           textDecoration: "underline",
                         }}
@@ -682,7 +682,7 @@ export function ProfileCabinet({
                         <span
                           style={{
                             fontWeight: 700,
-                            color: "#ffd700",
+                            color: "var(--color-accent)",
                           }}
                         >
                           {formatPrice(o.price)}

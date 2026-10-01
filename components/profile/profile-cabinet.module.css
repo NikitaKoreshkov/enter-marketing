@@ -23,10 +23,12 @@
   position: sticky;
   top: 24px;
   padding: 24px 20px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(18, 18, 18, 0.72);
-  backdrop-filter: blur(16px);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 @media (max-width: 960px) {
@@ -49,7 +51,7 @@
   height: 48px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(255, 215, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.35);
   flex-shrink: 0;
 }
 
@@ -83,7 +85,7 @@
 .companyBadge {
   margin-top: 6px;
   font-size: 11px;
-  color: #ffd700;
+  color: var(--color-accent);
 }
 
 .nav {
@@ -115,8 +117,8 @@
 }
 
 .navBtnActive {
-  background: rgba(255, 215, 0, 0.12);
-  color: #ffd700;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-accent);
 }
 
 .navIcon {
@@ -133,14 +135,23 @@
 
 .logoutBtn {
   width: 100%;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 13px;
-  font-weight: 600;
+  height: var(--glass-btn-h);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logoutBtn:hover {
+  background: var(--glass-on-fill-hover);
 }
 
 .main {
@@ -149,10 +160,12 @@
 
 .panel {
   padding: 28px 32px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(18, 18, 18, 0.72);
-  backdrop-filter: blur(16px);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 @media (max-width: 640px) {
@@ -171,7 +184,7 @@
 }
 
 .panelTitle {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
   font-size: clamp(24px, 3vw, 32px);
   font-weight: 600;
   color: #fff;
@@ -205,7 +218,7 @@
 
 .statusActive {
   background: rgba(105, 240, 174, 0.12);
-  color: #69f0ae;
+  color: var(--color-success);
   border: 1px solid rgba(105, 240, 174, 0.3);
 }
 
@@ -241,9 +254,10 @@
 
 .card {
   padding: 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 .cardTitle {
@@ -279,7 +293,7 @@
 .progressFill {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #ffd700, #69f0ae);
+  background: linear-gradient(90deg, var(--color-fg), var(--color-success));
   transition: width 0.6s ease;
 }
 
@@ -329,8 +343,8 @@
 
 .taskCheckDone {
   background: rgba(105, 240, 174, 0.2);
-  border-color: #69f0ae;
-  color: #69f0ae;
+  border-color: var(--color-success);
+  color: var(--color-success);
 }
 
 .taskTitle {
@@ -358,7 +372,7 @@
 }
 
 .notifSuccess {
-  border-left-color: #69f0ae;
+  border-left-color: var(--color-success);
 }
 
 .notifWarning {
@@ -401,14 +415,15 @@
 
 .tabActive {
   color: #fff;
-  border-bottom-color: #ffd700;
+  border-bottom-color: var(--color-accent);
 }
 
 .chartCard {
   padding: 20px 24px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
   margin-bottom: 20px;
 }
 
@@ -429,9 +444,10 @@
 
 .metricCard {
   padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 .metricLabel {
@@ -457,15 +473,16 @@
 .metricAfter {
   font-size: 22px;
   font-weight: 700;
-  color: #69f0ae;
+  color: var(--color-success);
 }
 
 .periodBanner {
   display: grid;
   grid-template-columns: 1fr 40px 1fr;
-  border-radius: 14px;
+  border-radius: var(--glass-radius-panel);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
+  box-shadow: var(--glass-panel-chrome);
   margin-bottom: 24px;
 }
 
@@ -499,7 +516,7 @@
 }
 
 .periodAfter .periodLabel {
-  color: #69f0ae;
+  color: var(--color-success);
 }
 
 .periodValue {
@@ -544,7 +561,7 @@
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: rgba(255, 215, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .textarea {
@@ -559,20 +576,26 @@
 }
 
 .chip {
-  padding: 8px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
+  padding: 0 18px;
+  height: 2.35rem;
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chip:hover {
+  background: var(--glass-on-fill-hover);
 }
 
 .chipActive {
-  border-color: rgba(255, 215, 0, 0.5);
-  background: rgba(255, 215, 0, 0.12);
-  color: #ffd700;
+  background: var(--glass-on-fill-active);
+  color: var(--glass-fg);
 }
 
 .fieldFull {
@@ -583,19 +606,34 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 0 24px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 240, 150, 0.35);
-  background: linear-gradient(180deg, #ffe566 0%, #e6b800 100%);
-  color: #1a1400;
-  font-size: 13px;
-  font-weight: 700;
+  height: var(--glass-btn-h);
+  min-width: var(--glass-btn-min);
+  padding: 0 var(--glass-btn-px);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--glass-on-fill-hover);
+}
+
+.primaryBtn:active:not(:disabled) {
+  background: var(--glass-on-fill-active);
+  transform: scale(0.985);
 }
 
 .primaryBtn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -603,15 +641,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 0 24px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  height: var(--glass-btn-h);
+  padding: 0 var(--glass-btn-px);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.secondaryBtn:hover {
+  background: var(--glass-on-fill-hover);
 }
 
 .ticketList {
@@ -625,18 +672,18 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, box-shadow 0.2s;
   text-align: left;
   width: 100%;
 }
 
 .ticketRow:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: var(--glass-on-fill-hover);
 }
 
 .ticketSubject {
@@ -660,8 +707,8 @@
 }
 
 .ticketOpen {
-  background: rgba(255, 215, 0, 0.15);
-  color: #ffd700;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--color-accent);
 }
 
 .ticketProgress {
@@ -671,7 +718,7 @@
 
 .ticketResolved {
   background: rgba(105, 240, 174, 0.15);
-  color: #69f0ae;
+  color: var(--color-success);
 }
 
 .messages {
@@ -696,9 +743,9 @@
 
 .messageUser {
   align-self: flex-end;
-  background: rgba(255, 215, 0, 0.15);
+  background: rgba(255, 255, 255, 0.15);
   color: #fff;
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .messageSupport {
@@ -733,14 +780,18 @@
   height: 100%;
   min-height: 360px;
   padding: 22px 22px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
 }
 
 .serviceCardPopular {
-  border-color: rgba(255, 215, 0, 0.35);
-  background: rgba(255, 215, 0, 0.04);
+  box-shadow:
+    var(--desk-glass),
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    var(--glass-shadow-raised);
+  background: rgba(8, 8, 10, 0.62);
 }
 
 .serviceCardHead {
@@ -764,9 +815,9 @@
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: 20px;
-  background: rgba(255, 215, 0, 0.14);
-  border: 1px solid rgba(255, 215, 0, 0.35);
-  color: #ffd700;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--color-accent);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -789,7 +840,7 @@
 .servicePriceValue {
   font-size: 24px;
   font-weight: 700;
-  color: #ffd700;
+  color: var(--color-accent);
   line-height: 1;
 }
 
@@ -818,7 +869,7 @@
   content: "✓";
   position: absolute;
   left: 0;
-  color: #69f0ae;
+  color: var(--color-success);
   font-size: 11px;
 }
 
@@ -833,9 +884,10 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  box-shadow: var(--glass-panel-chrome);
   margin-bottom: 10px;
 }
 

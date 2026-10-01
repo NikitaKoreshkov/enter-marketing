@@ -18,7 +18,7 @@ const PURPOSE_COPY: Record<
 };
 
 export function getVerificationEmailSubject(purpose: VerificationPurpose): string {
-  return `Код для ${PURPOSE_COPY[purpose].subjectLabel} — Enter Marketing`;
+  return `Код для ${PURPOSE_COPY[purpose].subjectLabel} — LUNO`;
 }
 
 export function buildVerificationEmailText(
@@ -27,7 +27,7 @@ export function buildVerificationEmailText(
 ): string {
   const copy = PURPOSE_COPY[purpose];
   return [
-    "ENTER MARKETING",
+    "luno",
     "",
     copy.title,
     copy.lead,
@@ -37,7 +37,7 @@ export function buildVerificationEmailText(
     `Код действует ${CODE_TTL_MINUTES} минут.`,
     "Если вы не запрашивали это письмо — просто проигнорируйте его.",
     "",
-    "— Enter Marketing, Алматы",
+    "— LUNO, Алматы",
   ].join("\n");
 }
 
@@ -61,37 +61,34 @@ export function buildVerificationEmailHtml(
     <tr>
       <td align="center" style="padding:40px 16px;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;">
-          <!-- Logo -->
           <tr>
             <td align="center" style="padding-bottom:28px;">
-              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:13px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:#ffffff;">
-                Enter Marketing
+              <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:600;letter-spacing:-0.05em;color:#ffffff;">
+                luno
               </p>
             </td>
           </tr>
-          <!-- Card -->
           <tr>
-            <td style="border-radius:20px;border:1px solid rgba(255,255,255,0.12);background:linear-gradient(180deg,#1a1a1a 0%,#121212 100%);overflow:hidden;">
+            <td style="border-radius:20px;border:1px solid rgba(255,255,255,0.12);background:#121212;overflow:hidden;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="height:3px;background:linear-gradient(90deg,#b89200 0%,#ffe566 50%,#b89200 100%);font-size:0;line-height:0;">&nbsp;</td>
+                  <td style="height:1px;background:rgba(255,255,255,0.16);font-size:0;line-height:0;">&nbsp;</td>
                 </tr>
                 <tr>
                   <td style="padding:36px 32px 32px;">
-                    <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:600;line-height:1.25;color:#ffffff;">
+                    <h1 style="margin:0 0 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;font-weight:600;line-height:1.25;color:#ffffff;">
                       ${copy.title}
                     </h1>
                     <p style="margin:0 0 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:rgba(255,255,255,0.62);">
                       ${copy.lead}
                     </p>
-                    <!-- Code box -->
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td align="center" style="padding:28px 20px;border-radius:14px;border:1px solid rgba(255,230,102,0.28);background:rgba(255,215,0,0.08);">
-                          <p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.75);">
+                        <td align="center" style="padding:28px 20px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);">
+                          <p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.55);">
                             Ваш код
                           </p>
-                          <p style="margin:0;font-family:'SF Mono',Menlo,Monaco,Consolas,monospace;font-size:36px;font-weight:700;letter-spacing:${digits.length > 8 ? "0.12em" : "0.28em"};color:#ffe566;">
+                          <p style="margin:0;font-family:'SF Mono',Menlo,Monaco,Consolas,monospace;font-size:36px;font-weight:700;letter-spacing:${digits.length > 8 ? "0.12em" : "0.28em"};color:#ffffff;">
                             ${code}
                           </p>
                         </td>
@@ -105,14 +102,13 @@ export function buildVerificationEmailHtml(
               </table>
             </td>
           </tr>
-          <!-- Footer -->
           <tr>
             <td style="padding:24px 8px 0;">
               <p style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:rgba(255,255,255,0.35);text-align:center;">
                 Если вы не запрашивали код — никому его не сообщайте и проигнорируйте это письмо.
               </p>
               <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:rgba(255,255,255,0.25);text-align:center;">
-                © Enter Marketing · Алматы
+                © LUNO · Алматы
               </p>
             </td>
           </tr>

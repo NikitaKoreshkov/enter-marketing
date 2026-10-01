@@ -7,9 +7,9 @@ import {
   verifyUserAccessToken,
 } from "@/lib/auth/jwt";
 import type { DbUser, PublicUser } from "@/lib/auth/types";
+import { isDatabaseEnabled } from "@/lib/env";
+import { SESSION_COOKIE } from "@/lib/auth/routes";
 
-/** httpOnly cookie с JWT access-токеном пользователя */
-export const SESSION_COOKIE = "enter_session";
 const SESSION_DAYS = 30;
 const MAX_SESSIONS_PER_USER = 10;
 
@@ -86,7 +86,7 @@ export function sessionCookieOptions(jwt: string) {
 export async function getUserByAuthToken(
   token: string | undefined
 ): Promise<DbUser | null> {
-  if (!token) return null;
+  if (!isDatabaseEnabled() || !token) return null;
 
   const sessionId = await resolveSessionId(token);
   if (!sessionId) return null;

@@ -1,12 +1,46 @@
 import Link from "next/link";
+import { LunoLogo } from "@/components/brand/luno-logo";
 import styles from "./Footer.module.css";
 
 const NAV = [
-  { href: "#services", label: "Услуги" },
-  { href: "#niches", label: "Ниши" },
-  { href: "#results", label: "Кейсы" },
-  { href: "#reviews", label: "Отзывы" },
-  { href: "#contact", label: "Заявка" },
+  { href: "/#services", label: "Услуги" },
+  { href: "/#niches", label: "Ниши" },
+  { href: "/#results", label: "Результаты" },
+  { href: "/#reviews", label: "Отзывы" },
+  { href: "/#contact", label: "Заявка" },
+] as const;
+
+const SOCIALS = [
+  {
+    href: "https://wa.me/77001234567",
+    label: "WhatsApp",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.44 0 .16 5.28.16 11.88c0 2.1.55 4.14 1.59 5.94L0 24l6.33-1.66a11.9 11.9 0 0 0 5.7 1.45h.01c6.6 0 11.88-5.28 11.88-11.88 0-3.17-1.24-6.16-3.4-8.43ZM12.05 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.64-.23-.37a9.86 9.86 0 0 1-1.51-5.28c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 6.98c0 5.46-4.45 9.9-9.91 9.9Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.91-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.06-.12-.26-.2-.56-.34Z" />
+      </svg>
+    ),
+  },
+  {
+    href: "https://www.instagram.com/luno.bereau/",
+    label: "Instagram",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    href: "https://t.me/lunobereau",
+    label: "Telegram",
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <line x1="22" y1="2" x2="11" y2="13" />
+        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+      </svg>
+    ),
+  },
 ] as const;
 
 export function Footer() {
@@ -18,11 +52,11 @@ export function Footer() {
         <div className={styles.top}>
           <div className={styles.brandCol}>
             <p className={styles.colTitle}>Компания</p>
-            <Link href="/" className={styles.logo}>
-              Enter Marketing
+            <Link href="/" className={styles.logo} aria-label="luno">
+              <LunoLogo />
             </Link>
             <p className={styles.tagline}>
-              SMM, таргет и видеопроизводство для бизнеса в Алматы
+              SMM, таргет, съёмка, дизайн, сайты и приложения
             </p>
           </div>
 
@@ -48,8 +82,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@enter.kz" className={styles.contactLink}>
-                  hello@enter.kz
+                <a href="mailto:hello@luno.kz" className={styles.contactLink}>
+                  hello@luno.kz
                 </a>
               </li>
               <li>
@@ -64,49 +98,33 @@ export function Footer() {
           <div className={styles.socialCol}>
             <p className={styles.colTitle}>Соцсети</p>
             <div className={styles.socials}>
-              <a
-                href="#"
-                className={styles.socialLink}
-                aria-label="WhatsApp"
-                title="WhatsApp"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
-                </svg>
-              </a>
-              <a
-                href="#"
-                className={styles.socialLink}
-                aria-label="Instagram"
-                title="Instagram"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
-              <a
-                href="#"
-                className={styles.socialLink}
-                aria-label="Telegram"
-                title="Telegram"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
-              </a>
+              {SOCIALS.map(({ href, label, icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  className={styles.socialLink}
+                  aria-label={label}
+                  title={label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {icon}
+                </a>
+              ))}
             </div>
           </div>
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.copy}>© {year} Enter Marketing</p>
+          <p className={styles.copy}>© {year} LUNO</p>
           <div className={styles.legal}>
-            <a href="#" className={styles.legalLink}>
+            <Link href="/privacy" className={styles.legalLink}>
               Политика конфиденциальности
-            </a>
+            </Link>
+            <span className={styles.legalDot} aria-hidden>·</span>
+            <Link href="/offer" className={styles.legalLink}>
+              Публичная оферта
+            </Link>
             <span className={styles.legalDot} aria-hidden>·</span>
             <span className={styles.location}>Алматы · Казахстан</span>
           </div>

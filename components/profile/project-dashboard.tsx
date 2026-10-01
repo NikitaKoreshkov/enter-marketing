@@ -21,10 +21,10 @@ import { NicheIcon } from "@/components/home/niche-icons";
 import type { ProfileDashboard } from "@/lib/profile/types";
 import styles from "./profile-cabinet.module.css";
 
-const BRAND = "#F5C518";
-const CHART = "#69F0AE";
-const BEFORE = "#FF5252";
-const TRAFFIC_COLORS = ["#69F0AE", "#ffffff", "#888888", "#444444"];
+const BRAND = "#ffffff";
+const CHART = "#7eb89a";
+const BEFORE = "#c97878";
+const TRAFFIC_COLORS = ["#7eb89a", "#ffffff", "#888888", "#444444"];
 
 function fmt(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -130,12 +130,12 @@ export function ProjectDashboard({ data }: { data: ProfileDashboard }) {
 
       <div className={styles.periodBanner}>
         <div className={styles.periodBefore}>
-          <div className={styles.periodLabel}>До Enter Marketing</div>
+          <div className={styles.periodLabel}>До LUNO</div>
           <div className={styles.periodValue}>{data.periodBefore}</div>
         </div>
         <div className={styles.periodArrow}>→</div>
         <div className={styles.periodAfter}>
-          <div className={styles.periodLabel}>После Enter Marketing</div>
+          <div className={styles.periodLabel}>После LUNO</div>
           <div className={styles.periodValue}>{data.periodAfter}</div>
         </div>
       </div>

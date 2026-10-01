@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { getUserByAuthToken } from "@/lib/auth/session";
-import { SESSION_COOKIE } from "@/lib/auth/session";
+import { SESSION_COOKIE } from "@/lib/auth/routes";
 import type { DbUser } from "@/lib/auth/types";
 import { jsonError } from "@/lib/http";
 

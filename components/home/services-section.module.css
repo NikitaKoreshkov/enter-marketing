@@ -11,14 +11,12 @@
 }
 
 .header {
-  margin-bottom: 0;
+  margin-bottom: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
+  gap: 20px;
   text-align: center;
-  position: relative;
-  z-index: 1;
 }
 
 .label {
@@ -27,8 +25,8 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(255, 215, 0, 0.65);
-  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0;
 }
 
 .heading {
@@ -37,33 +35,12 @@
   align-items: center;
   width: 100%;
   margin: 0;
-}
-
-.headingLine1 {
-  display: block;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.8rem, 5vw, 5rem);
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.025em;
   color: #fff;
-}
-
-.headingAccent {
-  display: block;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(3.6rem, 11vw, 8.5rem);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: #fff;
-  white-space: nowrap;
-  margin-top: 0.02em;
-  margin-bottom: -0.34em;
-  pointer-events: none;
-  user-select: none;
-  transform-origin: center top;
 }
 
 .panelWrap {
@@ -82,14 +59,14 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  border-radius: var(--panel-radius, 28px);
-  background: rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border-radius: var(--panel-radius, var(--glass-radius-panel));
+  background: rgba(0, 0, 0, 0.12);
   will-change: opacity;
 }
 
 .cardInner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -97,12 +74,12 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .card {
   position: relative;
-  padding: 48px 40px 52px;
+  padding: 44px 28px 48px;
   background: transparent;
   display: flex;
   flex-direction: column;
@@ -117,37 +94,63 @@
 }
 
 .card:first-child {
-  border-radius: var(--panel-radius, 28px) 0 0 var(--panel-radius, 28px);
+  border-radius: var(--panel-radius, var(--glass-radius-panel)) 0 0 var(--panel-radius, var(--glass-radius-panel));
 }
 
 .card:last-child {
   border-right: none;
-  border-radius: 0 var(--panel-radius, 28px) var(--panel-radius, 28px) 0;
+  border-radius: 0 var(--panel-radius, var(--glass-radius-panel)) var(--panel-radius, var(--glass-radius-panel)) 0;
 }
 
-.card:hover {
-  background: linear-gradient(180deg, #ffe566 0%, #e6b800 100%);
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--glass-panel-rim-ink);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.45s ease;
+}
+
+.cardActive {
+  background: var(--btn-solid-bg);
   border-color: transparent;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+  box-shadow: var(--desk-glass-ink);
+}
+
+.cardActive::after {
+  opacity: 1;
 }
 
 .watermark {
   position: absolute;
-  top: -0.12em;
+  top: 18px;
   right: 16px;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(5rem, 8vw, 7rem);
+  z-index: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.07);
   pointer-events: none;
   user-select: none;
   transition: color 0.45s ease;
 }
 
-.card:hover .watermark {
-  color: rgba(26, 20, 0, 0.06);
+.cardActive .watermark {
+  color: rgba(var(--ink-on-solid), 0.08);
 }
 
 .cardHead {
@@ -162,14 +165,14 @@
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 10px;
   font-weight: 600;
-  color: rgba(255, 215, 0, 0.45);
+  color: rgba(255, 255, 255, 0.45);
   letter-spacing: 0.16em;
   flex-shrink: 0;
   transition: color 0.45s ease;
 }
 
-.card:hover .num {
-  color: rgba(26, 20, 0, 0.4);
+.cardActive .num {
+  color: rgba(var(--ink-on-solid), 0.4);
 }
 
 .subtitle {
@@ -183,24 +186,23 @@
   min-height: 1.2em;
 }
 
-.card:hover .subtitle {
-  color: rgba(26, 20, 0, 0.45);
+.cardActive .subtitle {
+  color: rgba(var(--ink-on-solid), 0.45);
 }
 
 .title {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.6rem, 3.6vw, 3.6rem);
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.35rem, 1.8vw, 1.75rem);
   font-weight: 600;
   letter-spacing: -0.03em;
   color: #fff;
   line-height: 1;
   margin-bottom: 32px;
-  text-transform: uppercase;
   transition: color 0.45s ease;
 }
 
-.card:hover .title {
-  color: #1a1400;
+.cardActive .title {
+  color: var(--btn-solid-fg);
 }
 
 .statBlock {
@@ -213,22 +215,22 @@
   transition: border-color 0.45s ease;
 }
 
-.card:hover .statBlock {
-  border-bottom-color: rgba(26, 20, 0, 0.1);
+.cardActive .statBlock {
+  border-bottom-color: rgba(var(--ink-on-solid), 0.1);
 }
 
 .stat {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.8rem, 4vw, 3.6rem);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.2rem, 3.2vw, 3rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: rgba(255, 215, 0, 0.85);
+  color: rgba(255, 255, 255, 0.85);
   transition: color 0.45s ease;
 }
 
-.card:hover .stat {
-  color: #1a1400;
+.cardActive .stat {
+  color: var(--btn-solid-fg);
 }
 
 .statLabel {
@@ -242,8 +244,8 @@
   min-height: 1.2em;
 }
 
-.card:hover .statLabel {
-  color: rgba(26, 20, 0, 0.5);
+.cardActive .statLabel {
+  color: rgba(var(--ink-on-solid), 0.5);
 }
 
 .benefit {
@@ -258,10 +260,14 @@
   min-height: 1.5em;
 }
 
+.cardActive .benefit {
+  color: rgba(var(--ink-on-solid), 0.7);
+}
+
 .typeCursor {
   display: inline-block;
   margin-left: 1px;
-  color: rgba(255, 215, 0, 0.7);
+  color: rgba(255, 255, 255, 0.7);
   animation: typeBlink 0.85s step-end infinite;
 }
 
@@ -271,8 +277,8 @@
   }
 }
 
-.card:hover .benefit {
-  color: rgba(26, 20, 0, 0.72);
+.cardActive .typeCursor {
+  color: rgba(var(--ink-on-solid), 0.55);
 }
 
 .channels {
@@ -285,8 +291,8 @@
   transition: color 0.45s ease;
 }
 
-.card:hover .channels {
-  color: rgba(26, 20, 0, 0.45);
+.cardActive .channels {
+  color: rgba(var(--ink-on-solid), 0.7);
 }
 
 .channelSep {
@@ -294,48 +300,144 @@
   opacity: 0.6;
 }
 
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card {
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0;
+  }
+
+  .card:first-child {
+    border-radius: var(--panel-radius, var(--glass-radius-panel)) 0 0 0;
+  }
+
+  .card:nth-child(2) {
+    border-right: none;
+    border-radius: 0 var(--panel-radius, var(--glass-radius-panel)) 0 0;
+  }
+
+  .card:nth-child(3) {
+    border-bottom: none;
+    border-radius: 0 0 0 var(--panel-radius, var(--glass-radius-panel));
+  }
+
+  .card:last-child {
+    border-right: none;
+    border-bottom: none;
+    border-radius: 0 0 var(--panel-radius, var(--glass-radius-panel)) 0;
+  }
+}
+
 @media (max-width: 1100px) {
+
+  .card:hover:not(.cardActive),
+  .card:active:not(.cardActive) {
+    background: transparent;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+    box-shadow: none;
+  }
+
+  .card:hover:not(.cardActive)::after,
+  .card:active:not(.cardActive)::after {
+    opacity: 0;
+  }
+
+  .card:hover:not(.cardActive) .watermark,
+  .card:active:not(.cardActive) .watermark {
+    color: rgba(255, 255, 255, 0.07);
+  }
+
+  .card:hover:not(.cardActive) .num,
+  .card:active:not(.cardActive) .num {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .card:hover:not(.cardActive) .subtitle,
+  .card:active:not(.cardActive) .subtitle {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .card:hover:not(.cardActive) .title,
+  .card:active:not(.cardActive) .title {
+    color: #fff;
+  }
+
+  .card:hover:not(.cardActive) .statBlock,
+  .card:active:not(.cardActive) .statBlock {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+
+  .card:hover:not(.cardActive) .stat,
+  .card:active:not(.cardActive) .stat {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .card:hover:not(.cardActive) .statLabel,
+  .card:active:not(.cardActive) .statLabel {
+    color: rgba(255, 255, 255, 0.28);
+  }
+
+  .card:hover:not(.cardActive) .benefit,
+  .card:active:not(.cardActive) .benefit {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .card:hover:not(.cardActive) .channels,
+  .card:active:not(.cardActive) .channels {
+    color: rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 88px 16px;
+  }
+
+  .header {
+    margin-bottom: 40px;
+  }
+
+  .heading {
+    font-size: clamp(1.4rem, 6.4vw, 1.9rem);
+  }
+
   .grid {
     grid-template-columns: 1fr;
   }
 
   .card {
+    padding: 32px 22px 36px;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 0;
   }
 
   .card:first-child {
-    border-radius: var(--panel-radius, 24px) var(--panel-radius, 24px) 0 0;
+    border-radius: var(--panel-radius, var(--glass-radius-panel)) var(--panel-radius, var(--glass-radius-panel)) 0 0;
+  }
+
+  .card:nth-child(2),
+  .card:nth-child(3) {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0;
   }
 
   .card:last-child {
+    border-right: none;
     border-bottom: none;
-    border-radius: 0 0 var(--panel-radius, 24px) var(--panel-radius, 24px);
+    border-radius: 0 0 var(--panel-radius, var(--glass-radius-panel)) var(--panel-radius, var(--glass-radius-panel));
   }
 
-  .card:hover {
-    border-bottom-color: transparent;
-  }
-}
-
-@media (max-width: 640px) {
-  .section {
-    padding: 96px 20px;
-  }
-
-  .headingAccent {
-    font-size: clamp(2.4rem, 14vw, 3.6rem);
-    margin-bottom: -0.3em;
-    white-space: normal;
-    text-align: center;
-  }
-
-  .card {
-    padding: 40px 28px 44px;
+  .stat {
+    font-size: clamp(2.1rem, 10vw, 2.8rem);
   }
 
   .title {
-    margin-bottom: 28px;
+    margin-bottom: 22px;
   }
 }

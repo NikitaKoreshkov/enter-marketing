@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { whenIdle } from "@/lib/perf/schedule";
 import type { PublicUser } from "@/lib/auth/types";
 
 type AuthContextValue = {
@@ -42,9 +43,10 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
-    if (!initialUser) {
+    if (initialUser) return;
+    return whenIdle(() => {
       void refreshUser();
-    }
+    }, 1800);
   }, [initialUser, refreshUser]);
 
   const value = useMemo(

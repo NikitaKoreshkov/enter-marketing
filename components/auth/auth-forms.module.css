@@ -15,6 +15,16 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 640px) {
+  .authShell {
+    padding: 88px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .card {
+    padding: 28px 20px 24px;
+  }
+}
+
 .cabinetWrap {
   width: 100%;
   max-width: 1280px;
@@ -24,16 +34,44 @@
 }
 
 .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 40px 36px 36px;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(18, 18, 18, 0.72);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-radius: var(--glass-radius-panel);
+  border: none;
+  background: var(--glass-fill-raised);
+  backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-raised)) saturate(124%);
+  box-shadow: var(--glass-panel-chrome);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--glass-panel-rim);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
   font-size: clamp(28px, 4vw, 36px);
   font-weight: 600;
   color: #fff;
@@ -97,7 +135,7 @@
 }
 
 .field:focus-within {
-  border-color: rgba(255, 215, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .label {
@@ -118,7 +156,7 @@
   font-size: 16px;
   color: #fff;
   width: 100%;
-  caret-color: #ffd700;
+  caret-color: var(--color-accent);
 }
 
 .input::placeholder {
@@ -158,7 +196,7 @@
 }
 
 .passwordToggle:focus-visible {
-  outline: 2px solid rgba(255, 215, 0, 0.5);
+  outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -213,7 +251,7 @@
   font-weight: 600;
   text-align: center;
   outline: none;
-  caret-color: #ffd700;
+  caret-color: var(--color-accent);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -265,17 +303,21 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 52px;
+  height: var(--glass-btn-h);
   margin-top: 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 240, 150, 0.35);
-  background: linear-gradient(180deg, #ffe566 0%, #e6b800 100%);
-  color: #1a1400;
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: box-shadow 0.3s ease, transform 0.2s ease;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .submit:disabled {
@@ -284,7 +326,12 @@
 }
 
 .submit:not(:disabled):hover {
-  box-shadow: 0 0 24px rgba(255, 200, 0, 0.35);
+  background: var(--glass-on-fill-hover);
+}
+
+.submit:not(:disabled):active {
+  background: var(--glass-on-fill-active);
+  transform: scale(0.985);
 }
 
 .secondaryBtn {
@@ -292,22 +339,30 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 48px;
+  height: var(--glass-btn-h);
   margin-top: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .secondaryBtn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.secondaryBtn:not(:disabled):hover {
+  background: var(--glass-on-fill-hover);
 }
 
 .linkRow {
@@ -319,13 +374,51 @@
 .linkBtn {
   border: none;
   background: none;
-  color: rgba(255, 215, 0, 0.85);
+  color: rgba(255, 255, 255, 0.85);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 13px;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
   padding: 0;
+}
+
+.linkBtn:hover {
+  color: #fff;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 2px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+}
+
+.consent input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: #fff;
+}
+
+.consent a,
+.legalNote a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legalNote {
+  margin: 10px 0 0;
+  text-align: center;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.42);
 }
 
 .divider {
@@ -351,32 +444,30 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
-  height: 52px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  height: var(--glass-btn-h);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.35s ease,
-    transform 0.2s ease;
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .googleBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--glass-on-fill-hover);
 }
 
 .googleBtn:active {
-  transform: scale(0.98);
+  background: var(--glass-on-fill-active);
+  transform: scale(0.985);
 }
 
 .googleIcon {
@@ -403,7 +494,7 @@
   border-radius: 50%;
   object-fit: cover;
   margin: 0 auto 20px;
-  border: 2px solid rgba(255, 215, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.35);
 }
 
 .avatarPlaceholder {
@@ -421,7 +512,7 @@
 }
 
 .profileName {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 28px;
   color: #fff;
   margin: 0 0 6px;
@@ -465,13 +556,22 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 48px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  height: var(--glass-btn-h);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg);
+  box-shadow: var(--glass-btn-shadow);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logoutBtn:hover {
+  background: var(--glass-on-fill-hover);
 }

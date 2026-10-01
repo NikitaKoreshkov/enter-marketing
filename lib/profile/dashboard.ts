@@ -122,7 +122,7 @@ export function buildProfileDashboard(
     niche: company.niche,
     nicheLabel: nicheLabel(company.niche),
     city: company.city || "Не указан",
-    periodBefore: "До Enter Marketing",
+    periodBefore: "До LUNO",
     periodAfter: hasActive ? "Текущий период" : "Планируемый период",
     activeServices: [...new Set(activeServices)],
     projectStatus: !company.onboardingCompleted

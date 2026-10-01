@@ -2,7 +2,7 @@
   position: relative;
   z-index: 2;
   padding: 56px 32px 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: none;
   background: #000;
 }
 
@@ -31,14 +31,18 @@
 }
 
 .logo {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(1.5rem, 2vw, 1.85rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
   color: #fff;
   text-decoration: none;
   margin-bottom: 16px;
   transition: color 0.3s ease;
+}
+
+.logo svg {
+  display: block;
+  height: 56px;
+  width: auto;
 }
 
 .logo:hover {
@@ -149,23 +153,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
-  color: rgba(255, 255, 255, 0.48);
+  width: var(--glass-btn-h);
+  height: var(--glass-btn-h);
+  border-radius: var(--glass-radius-pill);
+  border: none;
+  background: var(--glass-on-fill);
+  color: var(--glass-fg-secondary);
+  box-shadow: var(--glass-btn-shadow);
   text-decoration: none;
   transition:
-    border-color 0.35s ease,
-    color 0.35s ease,
-    background 0.35s ease;
+    background 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .socialLink:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.82);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--glass-on-fill-hover);
+  color: var(--glass-fg);
+}
+
+.socialLink:active {
+  background: var(--glass-on-fill-active);
+  transform: scale(0.985);
 }
 
 .bottom {
@@ -239,13 +248,17 @@
 
 @media (max-width: 640px) {
   .footer {
-    padding: 44px 20px 32px;
+    padding: 40px 16px calc(28px + env(safe-area-inset-bottom, 0px));
   }
 
   .top {
     grid-template-columns: 1fr;
-    gap: 36px;
-    padding-bottom: 36px;
+    gap: 32px;
+    padding-bottom: 32px;
+  }
+
+  .logo svg {
+    height: 40px;
   }
 
   .bottom {

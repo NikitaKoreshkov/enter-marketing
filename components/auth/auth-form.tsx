@@ -90,6 +90,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
 
   const [codeExpiresAt, setCodeExpiresAt] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -269,6 +270,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     resetMessages();
+    if (!privacyAgreed) {
+      setError("Нужно согласие с политикой конфиденциальности");
+      return;
+    }
     setBusy(true);
     try {
       const data = await postJson("/api/auth/register", {
@@ -323,6 +328,12 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
                 <GoogleIcon />
                 Войти через Google
               </a>
+              {mode === "register" ? (
+                <p className={styles.legalNote}>
+                  Продолжая через Google, вы принимаете{" "}
+                  <Link href="/privacy">политику конфиденциальности</Link>
+                </p>
+              ) : null}
               <div className={styles.divider}>или</div>
             </>
           )}
@@ -478,7 +489,23 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
                 onChange={setConfirmPassword}
                 required
               />
-              <button type="submit" className={styles.submit} disabled={busy}>
+              <label className={styles.consent}>
+                <input
+                  type="checkbox"
+                  checked={privacyAgreed}
+                  onChange={(e) => setPrivacyAgreed(e.target.checked)}
+                  required
+                />
+                <span>
+                  Согласен с{" "}
+                  <Link href="/privacy">политикой конфиденциальности</Link>
+                </span>
+              </label>
+              <button
+                type="submit"
+                className={styles.submit}
+                disabled={busy || !privacyAgreed}
+              >
                 {busy ? "Регистрация…" : "Зарегистрироваться"}
               </button>
               <button

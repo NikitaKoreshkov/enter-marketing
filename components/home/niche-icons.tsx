@@ -32,12 +32,21 @@ export type NicheIconId =
   | "premium"
   | "chart";
 
+export type GalleryNicheIconId =
+  | NicheIconId
+  | "construction"
+  | "monitor"
+  | "education"
+  | "cars"
+  | "gem"
+  | "shirt";
+
 export function NicheIcon({
   id,
   size = 20,
   className,
 }: {
-  id: NicheIconId;
+  id: GalleryNicheIconId;
   size?: number;
   className?: string;
 }) {
@@ -102,6 +111,54 @@ export function NicheIcon({
           <path d="M10 20V4" />
           <path d="M16 20v-7" />
           <path d="M22 20V8" />
+        </Svg>
+      );
+    case "construction":
+      return (
+        <Svg size={size} className={className}>
+          <path d="M4 21h16" />
+          <path d="M6 21V10l6-5 6 5v11" />
+          <path d="M10 21v-5h4v5" />
+        </Svg>
+      );
+    case "monitor":
+      return (
+        <Svg size={size} className={className}>
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+        </Svg>
+      );
+    case "education":
+      return (
+        <Svg size={size} className={className}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </Svg>
+      );
+    case "cars":
+      return (
+        <Svg size={size} className={className}>
+          <path d="M3 14v-2l3-6h9l3 6v2" />
+          <path d="M5 14v2a3 3 0 0 0 6 0v-2" />
+          <path d="M13 14v2a3 3 0 0 0 6 0v-2" />
+          <circle cx="6" cy="18" r="2" />
+          <circle cx="17" cy="18" r="2" />
+        </Svg>
+      );
+    case "gem":
+      return (
+        <Svg size={size} className={className}>
+          <path d="M6 4h12l-3 16H9L6 4z" />
+          <path d="M9 4l3 12" />
+          <path d="M15 4l-3 12" />
+        </Svg>
+      );
+    case "shirt":
+      return (
+        <Svg size={size} className={className}>
+          <path d="M6 6h12l-2 14H8L6 6z" />
+          <path d="M6 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2" />
         </Svg>
       );
   }

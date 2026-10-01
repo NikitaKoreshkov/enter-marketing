@@ -21,12 +21,22 @@ import {
   type TooltipContentProps,
 } from "recharts";
 import type { ValueType, NameType } from "recharts/types/component/DefaultTooltipContent";
+import type { CSSProperties } from "react";
 import { NicheIcon, type NicheIconId } from "@/components/home/niche-icons";
 
-const BRAND = "#F5C518";
-const CHART = "#69F0AE";
-const BEFORE = "#FF5252";
-const TRAFFIC_COLORS = ["#69F0AE", "#ffffff", "#888888", "#444444"];
+const BRAND = "#ffffff";
+const CHART = "#7eb89a";
+const BEFORE = "#c97878";
+const TRAFFIC_COLORS = ["#7eb89a", "#ffffff", "#888888", "#444444"];
+
+const PANEL: CSSProperties = {
+  background: "var(--glass-fill-raised)",
+  border: "none",
+  borderRadius: "var(--glass-radius-panel)",
+  boxShadow: "var(--glass-panel-chrome)",
+  backdropFilter: "blur(var(--glass-blur-raised)) saturate(124%)",
+  WebkitBackdropFilter: "blur(var(--glass-blur-raised)) saturate(124%)",
+};
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -41,7 +51,7 @@ const CASES = [
     dateRange: { before: "Авг — Окт 2024", after: "Ноя 2024 — Янв 2025" },
     what: "SMM + таргет в Instagram, UGC-контент, продуктовые фото и видео под локальную аудиторию",
     services: ["SMM", "Таргет Instagram", "UGC-контент", "Фото/видео"],
-    quote: "До Enter Marketing я вообще не верила в Instagram. Теперь у нас бронь расписана на неделю вперёд.",
+    quote: "До LUNO я вообще не верила в Instagram. Теперь у нас бронь расписана на неделю вперёд.",
     author: "Айдана Б., владелица",
     metrics: {
       before: {
@@ -803,9 +813,7 @@ function MetricCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.08)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "20px 22px",
         position: "relative",
         overflow: "hidden",
@@ -921,13 +929,17 @@ function Dashboard({ c, onBack }: { c: CaseData; onBack: () => void }) {
           onClick={onBack}
           style={{
             display: "flex", alignItems: "center", gap: 8,
-            background: "none", border: "1px solid rgba(255,255,255,0.12)",
-            color: "#888", borderRadius: 10, padding: "8px 16px",
-            cursor: "pointer", fontSize: 13, transition: "all 0.2s",
+            height: 48,
+            background: "rgba(255,255,255,0.06)", border: "none",
+            color: "rgba(255,255,255,0.92)", borderRadius: 999,
+            padding: "0 28px",
+            boxShadow: "inset 0 0.6px 0.6px rgba(255,255,255,0.38), inset 0 -0.5px 0.8px rgba(0,0,0,0.22), inset 0 1px 0.5px rgb(255 255 255 / 0.28)",
+            cursor: "pointer", fontSize: 16, fontWeight: 500, letterSpacing: "0.04em",
+            transition: "background 0.34s cubic-bezier(0.16, 1, 0.3, 1)",
             justifySelf: "start",
           }}
-          onMouseEnter={e => { e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)"; }}
-          onMouseLeave={e => { e.currentTarget.style.color = "#888"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)"; }}
+          onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; }}
         >
           ← Все кейсы
         </button>
@@ -973,12 +985,11 @@ function Dashboard({ c, onBack }: { c: CaseData; onBack: () => void }) {
         gridTemplateColumns: "1fr 40px 1fr",
         gap: 0,
         margin: "24px 40px",
-        borderRadius: 14,
+        ...PANEL,
         overflow: "hidden",
-        border: "1px solid rgba(255,255,255,0.08)",
       }}>
         <div style={{ padding: "14px 20px", background: "rgba(255,82,82,0.06)" }}>
-          <div style={{ fontSize: 10, color: "#FF5252", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>До Enter Marketing</div>
+          <div style={{ fontSize: 10, color: BEFORE, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>До LUNO</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>{c.dateRange.before}</div>
         </div>
         <div style={{
@@ -987,7 +998,7 @@ function Dashboard({ c, onBack }: { c: CaseData; onBack: () => void }) {
           color: "#666", fontSize: 16,
         }}>→</div>
         <div style={{ padding: "14px 20px", background: `${CHART}10` }}>
-          <div style={{ fontSize: 10, color: CHART, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>После Enter Marketing</div>
+          <div style={{ fontSize: 10, color: CHART, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4 }}>После LUNO</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>{c.dateRange.after}</div>
         </div>
       </div>
@@ -1075,9 +1086,7 @@ function OverviewTab({ c, active }: { c: CaseData; active: boolean }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
         {/* Traffic pie */}
         <div style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.07)",
-          borderRadius: 16,
+          ...PANEL,
           padding: "20px 24px",
         }}>
           <SectionTitle>Источники трафика (После)</SectionTitle>
@@ -1127,9 +1136,7 @@ function OverviewTab({ c, active }: { c: CaseData; active: boolean }) {
 
         {/* Quote */}
         <div style={{
-          background: `${BRAND}0d`,
-          border: `1px solid ${BRAND}30`,
-          borderRadius: 16,
+          ...PANEL,
           padding: "24px 28px",
           display: "flex",
           flexDirection: "column",
@@ -1154,9 +1161,7 @@ function OverviewTab({ c, active }: { c: CaseData; active: boolean }) {
 
       {/* What we did */}
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "20px 24px",
       }}>
         <SectionTitle>Что мы сделали</SectionTitle>
@@ -1173,9 +1178,7 @@ function DynamicsTab({ c }: { c: CaseData }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Динамика заявок / продаж</SectionTitle>
@@ -1183,8 +1186,8 @@ function DynamicsTab({ c }: { c: CaseData }) {
           <AreaChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={`grad-before-${c.id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FF5252" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#FF5252" stopOpacity={0} />
+                <stop offset="5%" stopColor={BEFORE} stopOpacity={0.25} />
+                <stop offset="95%" stopColor={BEFORE} stopOpacity={0} />
               </linearGradient>
               <linearGradient id={`grad-after-${c.id}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={CHART} stopOpacity={0.3} />
@@ -1202,19 +1205,19 @@ function DynamicsTab({ c }: { c: CaseData }) {
             <Area
               type="monotone"
               dataKey="before"
-              name="До Enter Marketing"
-              stroke="#FF5252"
+              name="До LUNO"
+              stroke={BEFORE}
               strokeWidth={2}
               fill={`url(#grad-before-${c.id})`}
               connectNulls={false}
-              dot={{ fill: "#FF5252", r: 4 }}
+              dot={{ fill: BEFORE, r: 4 }}
               activeDot={{ r: 6 }}
               animationDuration={1400}
             />
             <Area
               type="monotone"
               dataKey="after"
-              name="После Enter Marketing"
+              name="После LUNO"
               stroke={CHART}
               strokeWidth={2.5}
               fill={`url(#grad-after-${c.id})`}
@@ -1229,9 +1232,7 @@ function DynamicsTab({ c }: { c: CaseData }) {
       </div>
 
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Охват аудитории по месяцам</SectionTitle>
@@ -1265,9 +1266,7 @@ function DynamicsTab({ c }: { c: CaseData }) {
         gap: 20,
       }}>
         <div style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.07)",
-          borderRadius: 16,
+          ...PANEL,
           padding: "24px",
         }}>
           <SectionTitle>Сравнение периодов</SectionTitle>
@@ -1288,13 +1287,13 @@ function DynamicsTab({ c }: { c: CaseData }) {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ fontSize: 10, color: "#FF5252", width: 24 }}>ДО</div>
+                      <div style={{ fontSize: 10, color: BEFORE, width: 24 }}>ДО</div>
                       <div style={{ flex: 1, height: 6, background: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}>
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${beforeW}%` }}
                           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ height: "100%", background: "#FF5252", borderRadius: 3 }}
+                          style={{ height: "100%", background: BEFORE, borderRadius: 3 }}
                         />
                       </div>
                       <div style={{ fontSize: 10, color: "#888", width: 40, textAlign: "right" }}>{fmt(row.before)}</div>
@@ -1319,9 +1318,7 @@ function DynamicsTab({ c }: { c: CaseData }) {
         </div>
 
         <div style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.07)",
-          borderRadius: 16,
+          ...PANEL,
           padding: "24px",
         }}>
           <SectionTitle>Финансовые показатели</SectionTitle>
@@ -1334,7 +1331,7 @@ function DynamicsTab({ c }: { c: CaseData }) {
               <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", paddingBottom: 14, borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                 <div>
                   <div style={{ fontSize: 11, color: "#666", marginBottom: 6 }}>{row.label}</div>
-                  <div style={{ fontSize: 12, color: "#FF5252" }}>
+                  <div style={{ fontSize: 12, color: BEFORE }}>
                     {row.suffix ? `${row.before}${row.suffix}` : fmtMoney(row.before)}
                   </div>
                 </div>
@@ -1389,9 +1386,7 @@ function FunnelStep({
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.06, duration: 0.5 }}
       style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 14,
+        ...PANEL,
         padding: "18px 20px",
         minHeight: 132,
         display: "flex",
@@ -1457,9 +1452,7 @@ function FunnelTab({ c, active }: { c: CaseData; active: boolean }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Воронка и конверсии</SectionTitle>
@@ -1487,19 +1480,18 @@ function FunnelTab({ c, active }: { c: CaseData; active: boolean }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
         <div style={{
-          background: "rgba(255,82,82,0.06)",
-          border: "1px solid rgba(255,82,82,0.15)",
-          borderRadius: 14,
+          ...PANEL,
+          background: "rgba(8, 8, 10, 0.52)",
+          boxShadow: "var(--desk-glass), inset 0 0 0 1px rgba(201, 120, 120, 0.28), var(--glass-shadow-raised)",
           padding: "20px 24px",
         }}>
-          <div style={{ fontSize: 11, color: "#FF5252", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>Конверсия воронки — ДО</div>
+          <div style={{ fontSize: 11, color: BEFORE, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>Конверсия воронки — ДО</div>
           <div style={{ fontSize: 42, fontWeight: 700, color: "#fff" }}>{convBefore}%</div>
           <div style={{ fontSize: 12, color: "#666", marginTop: 6 }}>от охвата до результата</div>
         </div>
         <div style={{
-          background: `${CHART}10`,
-          border: `1px solid ${CHART}30`,
-          borderRadius: 14,
+          ...PANEL,
+          boxShadow: "var(--desk-glass), inset 0 0 0 1px rgba(126, 184, 154, 0.28), var(--glass-shadow-raised)",
           padding: "20px 24px",
         }}>
           <div style={{ fontSize: 11, color: CHART, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>Конверсия воронки — ПОСЛЕ</div>
@@ -1509,9 +1501,7 @@ function FunnelTab({ c, active }: { c: CaseData; active: boolean }) {
       </div>
 
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Сравнение воронок — Bar Chart</SectionTitle>
@@ -1522,7 +1512,7 @@ function FunnelTab({ c, active }: { c: CaseData; active: boolean }) {
             <YAxis type="category" dataKey="stage" tick={{ fill: "#888", fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
             <Tooltip content={CustomTooltip} cursor={false} />
             <Legend wrapperStyle={{ paddingTop: 12, fontSize: 12 }} formatter={(val) => <span style={{ color: "#888" }}>{val}</span>} />
-            <Bar dataKey="before" name="До" fill="#FF5252" fillOpacity={0.6} radius={[0, 4, 4, 0]} animationDuration={1000} />
+            <Bar dataKey="before" name="До" fill={BEFORE} fillOpacity={0.6} radius={[0, 4, 4, 0]} animationDuration={1000} />
             <Bar dataKey="after" name="После" fill={CHART} radius={[0, 4, 4, 0]} animationDuration={1200} animationBegin={200} />
           </BarChart>
         </ResponsiveContainer>
@@ -1539,9 +1529,7 @@ function EngagementTab({ c }: { c: CaseData }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Вовлечённость по дням недели (%)</SectionTitle>
@@ -1556,10 +1544,10 @@ function EngagementTab({ c }: { c: CaseData }) {
               type="monotone"
               dataKey="before"
               name="До"
-              stroke="#FF5252"
+              stroke={BEFORE}
               strokeWidth={2}
-              dot={{ fill: "#FF5252", r: 4 }}
-              activeDot={{ r: 6, fill: "#FF5252" }}
+              dot={{ fill: BEFORE, r: 4 }}
+              activeDot={{ r: 6, fill: BEFORE }}
               animationDuration={1200}
             />
             <Line
@@ -1580,13 +1568,11 @@ function EngagementTab({ c }: { c: CaseData }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
         {[
           { label: "Лучший день", valueBefore: data.reduce((a, b) => a.after > b.after ? a : b).day, valueAfter: data.reduce((a, b) => a.after > b.after ? a : b).day, isText: true },
-          { label: "Avg вовлечённость ДО", value: (data.reduce((s, d) => s + d.before, 0) / data.length).toFixed(1) + "%", color: "#FF5252" },
+          { label: "Avg вовлечённость ДО", value: (data.reduce((s, d) => s + d.before, 0) / data.length).toFixed(1) + "%", color: BEFORE },
           { label: "Avg вовлечённость ПОСЛЕ", value: (data.reduce((s, d) => s + d.after, 0) / data.length).toFixed(1) + "%", color: CHART },
         ].map((item, i) => (
           <div key={i} style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.07)",
-            borderRadius: 14,
+            ...PANEL,
             padding: "20px",
             textAlign: "center",
           }}>
@@ -1599,9 +1585,7 @@ function EngagementTab({ c }: { c: CaseData }) {
       </div>
 
       <div style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 16,
+        ...PANEL,
         padding: "24px",
       }}>
         <SectionTitle>Рост показателей аудитории</SectionTitle>
@@ -1618,9 +1602,7 @@ function EngagementTab({ c }: { c: CaseData }) {
             return (
             <div key={m.label} style={{
               padding: "16px",
-              borderRadius: 12,
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.06)",
+              ...PANEL,
               minHeight: 118,
               display: "flex",
               flexDirection: "column",
@@ -1731,9 +1713,7 @@ function ProjectModal({ onSelect }: { onSelect: (c: CaseData) => void }) {
         exit={{ opacity: 0, scale: 0.94, y: 10 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         style={{
-          background: "#0a0a0a",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: 24,
+          ...PANEL,
           padding: "36px",
           width: "100%",
           maxWidth: 720,
@@ -1744,7 +1724,7 @@ function ProjectModal({ onSelect }: { onSelect: (c: CaseData) => void }) {
       >
         <div style={{ marginBottom: 28 }}>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.55)", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 8 }}>
-            Кейсы · Enter Marketing
+            Кейсы · LUNO
           </div>
           <h2 style={{ fontSize: 28, fontWeight: 700, color: "#fff", margin: 0, lineHeight: 1.2 }}>
             Выберите проект
@@ -1787,9 +1767,8 @@ function ProjectModal({ onSelect }: { onSelect: (c: CaseData) => void }) {
                 alignItems: "center",
                 gap: 16,
                 padding: "16px 20px",
-                background: hovered === c.id ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.03)",
-                border: hovered === c.id ? "1px solid rgba(255,255,255,0.18)" : "1px solid rgba(255,255,255,0.07)",
-                borderRadius: 14,
+                ...PANEL,
+                background: hovered === c.id ? "var(--glass-on-fill-hover)" : "var(--glass-fill-raised)",
                 cursor: "pointer",
                 width: "100%",
                 textAlign: "left",
@@ -1879,13 +1858,17 @@ export function CasesClient() {
               onClick={() => setShowModal(true)}
               style={{
                 marginTop: 8,
-                padding: "10px 24px",
-                background: BRAND,
-                color: "#000",
+                height: 48,
+                minWidth: 124,
+                padding: "0 28px",
+                background: "rgba(255,255,255,0.06)",
+                color: "rgba(255,255,255,0.92)",
                 border: "none",
-                borderRadius: 10,
-                fontWeight: 700,
-                fontSize: 13,
+                borderRadius: 999,
+                boxShadow: "inset 0 0.6px 0.6px rgba(255,255,255,0.38), inset 0 -0.5px 0.8px rgba(0,0,0,0.22), inset 0 1px 0.5px rgb(255 255 255 / 0.28)",
+                fontWeight: 500,
+                fontSize: 16,
+                letterSpacing: "0.04em",
                 cursor: "pointer",
               }}
             >

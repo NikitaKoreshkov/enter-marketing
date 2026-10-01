@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useLayoutEffect } from "react";
 import {
   motion,
   useInView,
   useReducedMotion,
   type Variants,
 } from "framer-motion";
+import { useGSAP } from "@gsap/react";
 import { ServicesPanelGlass } from "./services-panel-glass";
 import styles from "./services-section.module.css";
 
@@ -34,6 +35,7 @@ const SERVICES = [
     statLabel: "стоимость заявки",
     benefit: "Платите за результат, не за показы",
     channels: ["Meta Ads", "TikTok", "Яндекс"],
+    featured: true,
   },
   {
     num: "03",
@@ -43,6 +45,16 @@ const SERVICES = [
     statLabel: "CTR рекламы",
     benefit: "Контент, который останавливает скролл",
     channels: ["Reels", "Ролики", "Монтаж"],
+  },
+  {
+    num: "04",
+    title: "Web & Tech",
+    subtitle: "Сайты и приложения",
+    stat: { prefix: "×", end: 2, rangeSuffix: "–3" } satisfies StatConfig,
+    statLabel: "рост конверсии",
+    benefit: "Продукт, который продаёт сам",
+    channels: ["Сайты", "Приложения", "Telegram"],
+    featured: true,
   },
 ] as const;
 
@@ -244,7 +256,7 @@ const cardReveal = (index: number): Variants => ({
   hidden: {
     opacity: 0,
     y: 56,
-    x: index === 0 ? -24 : index === 2 ? 24 : 0,
+    x: index === 0 ? -24 : index === 3 ? 24 : 0,
     scale: 0.97,
   },
   visible: {
@@ -297,7 +309,11 @@ function ServiceCard({
   return (
     <motion.div
       ref={ref}
-      className={styles.card}
+      className={
+        "featured" in service && service.featured
+          ? `${styles.card} ${styles.cardActive}`
+          : styles.card
+      }
       initial={reduce ? false : "hidden"}
       animate={reduce || inView ? "visible" : "hidden"}
       variants={reduce ? undefined : cardReveal(index)}
@@ -380,20 +396,61 @@ function ServiceCard({
 export function ServicesSection() {
   const headerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const headerInView = useInView(headerRef, viewport);
   const panelInView = useInView(panelRef, { once: true, margin: "-12%" });
   const reduce = useReducedMotion();
 
+  // Premium GSAP animations for headings
+  useGSAP(() => {
+    if (reduce || typeof window === "undefined") return;
+    
+    const heading = document.querySelector("#services .heading");
+    const label = document.querySelector("#services .label");
+    
+    if (label && !reduce) {
+      gsap.from(label, {
+        opacity: 0,
+        y: 20,
+        duration: 0.8,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: "#services",
+          start: "top 70%",
+          toggleActions: "play none none reverse",
+          markers: false,
+        },
+      });
+    }
+    
+    if (heading && !reduce) {
+      gsap.from(heading, {
+        opacity: 0,
+        y: 50,
+        scale: 0.96,
+        duration: 1.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: "#services",
+          start: "top 65%",
+          toggleActions: "play none none reverse",
+          markers: false,
+        },
+      });
+    }
+  }, { scope: sectionRef });
+
   return (
-    <section id="services" className={styles.section}>
+    <section id="services" className={styles.section} ref={sectionRef}>
       <div className={styles.inner}>
-        <div className={styles.header} ref={headerRef}>
-          <motion.p
-            className={styles.label}
-            initial={reduce ? false : "hidden"}
-            animate={reduce || headerInView ? "visible" : "hidden"}
-            variants={reduce ? undefined : revealUp}
-          >
+        <motion.div
+          className={styles.header}
+          ref={headerRef}
+          initial={reduce ? false : "hidden"}
+          animate={reduce || headerInView ? "visible" : "hidden"}
+          variants={reduce ? undefined : revealUp}
+        >
+          <p className={styles.label}>
             <TypewriterText
               text="Что мы делаем"
               active={headerInView}
@@ -401,13 +458,13 @@ export function ServicesSection() {
               delay={300}
               speed={45}
             />
-          </motion.p>
+          </p>
 
           <h2 className={styles.heading}>
-            <span className={styles.headingLine1}>Три инструмента</span>
-            <span className={styles.headingAccent}>Один результат</span>
+            <span>SMM | Таргет | Съёмка | Web</span>
+            <span>Одна команда</span>
           </h2>
-        </div>
+        </motion.div>
 
         <div ref={panelRef} className={styles.panelWrap}>
           <motion.div

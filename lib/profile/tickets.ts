@@ -113,7 +113,7 @@ export async function createTicket(
        VALUES ($1, 'support', $2)`,
       [
         ticketRes.rows[0].id,
-        "Спасибо за обращение! Менеджер Enter Marketing ответит в течение 2 часов в рабочее время.",
+        "Спасибо за обращение. Менеджер LUNO ответит в течение 2 часов в рабочее время.",
       ]
     );
 

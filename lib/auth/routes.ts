@@ -1,3 +1,5 @@
+export const SESSION_COOKIE = "enter_session";
+
 export const AUTH_ROUTES = {
   login: "/login",
   register: "/register",
