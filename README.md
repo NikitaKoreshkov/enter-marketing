@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Enter Marketing — сайт digital-агентства
 
-## Getting Started
+**Live:** <https://enter-marketing.vercel.app> · промер: HTTP 200, 17 097 знаков текста,
+hero-видео `hero-showreel.mp4` играет (`readyState 4`), битых картинок нет.
 
-First, run the development server:
+Публичная версия агентства под прежним именем. Позже бренд переехал в
+[LUNO](https://github.com/NikitaKoreshkov/luno-agency), этот репозиторий сохраняет
+раннюю сборку: те же страницы, но с GSAP-шейдерами в первом экране.
+
+## Страницы
+
+| Маршрут | Что внутри |
+| --- | --- |
+| `/` | Видео-герой, услуги, кейсы, формы заявок |
+| `/cases` | Клиентский список кейсов с графиками на Recharts |
+| `/login`, `/register`, `/forgot-password`, `/profile` | Личный кабинет с проектным дашбордом |
+| `/offer`, `/privacy` | Оферта и политика конфиденциальности |
+| `/test-scroll` | Служебная страница для отладки скролла, не для посетителей |
+
+API: 14 роутов (`app/api/**`), включая отправку писем и кабинет.
+
+## Стек
+
+- Next.js (App Router), TypeScript, Tailwind CSS
+- Анимация: GSAP + `@paper-design/shaders-react`, `lenis`, `framer-motion`, `@use-gesture/react`
+- Авторизация: собственные JWT-сессии (`jose` + `bcryptjs`), почта через `nodemailer`
+- Данные: `pg` (пул в `lib/db/pool.ts`, `DATABASE_URL`)
+- Графики: `recharts`
+
+## Запуск
 
 ```bash
+npm install
+cp -n .env.example .env.local 2>/dev/null || true   # .env в git не лежит
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Без `DATABASE_URL` и SMTP-настроек публичные страницы рендерятся (контент в коде),
+кабинет и отправка заявок требуют бэкенда.
